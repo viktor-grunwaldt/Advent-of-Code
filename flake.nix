@@ -2,7 +2,7 @@
   description = "Advent of Code devShell";
 
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
   };
 
   outputs = { self, nixpkgs, ... }:
@@ -18,11 +18,10 @@
       {
         default = with pkgs; mkShell {
           packages = [
-            (python313.withPackages (ppg: [
+            (python314.withPackages (ppg: [
               ppg.more-itertools
               # ppg.icecream
             ]))
-            pyright
             ruff
             ocaml
             ocamlPackages.ocaml-lsp
