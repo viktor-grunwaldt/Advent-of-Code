@@ -3,29 +3,21 @@ import re
 import itertools as it
 from functools import reduce
 
-digit = lambda a: lambda x: x * 10 + a
-mul = lambda a: lambda x: x * a
-div = lambda a: lambda x: x // a
-sub = lambda a, b: lambda x: int(str(x).replace(a, b))
-oct = lambda x: int(f"{x:o}")
-bksp = div(10)
+OPS = {
+    r"\[(\d)\]": lambda a: lambda x: x * 10 + int(a),
+    r"\[\*(\d+)\]": lambda a: lambda x: x * int(a),
+    r"\[/(\d+)\]": lambda a: lambda x: x // int(a),
+    r"\[(\d+)->(\d+)\]": lambda a, b: lambda x: int(str(x).replace(a, b)),
+    r"\[oct\]": lambda: lambda x: int(f"{x:o}"),
+    r"\[bksp\]": lambda: lambda x: x // 10,
+}
 
 
-def parse_op(op: str):
-    if m := re.fullmatch(r"\[(\d+)\]", op):
-        return digit(int(m.group(1)))
-    if m := re.fullmatch(r"\[\*(\d+)\]", op):
-        return mul(int(m.group(1)))
-    if m := re.fullmatch(r"\[/(\d+)\]", op):
-        return div(int(m.group(1)))
-    if m := re.fullmatch(r"\[(\d+)->(\d+)\]", op):
-        return sub(m.group(1), m.group(2))
-    if op == "[oct]":
-        return oct
-    if op == "[bksp]":
-        return bksp
-
-    raise ValueError("unknown op:", op)
+def parse_op(op: str) -> Callable:
+    for pattern, make in OPS.items():
+        if m := re.fullmatch(pattern, op):
+            return make(*m.groups())
+    raise ValueError(f"unknown op: {op}")
 
 
 def execute(ops: list[Callable]):
@@ -38,9 +30,8 @@ def apply(x, f):
 
 
 def part1(data: str) -> int:
-    DEPTH = 3
     ops = list(map(parse_op, data.split()))
-    res = set(map(execute, it.product(ops, repeat=DEPTH)))
+    res = set(map(execute, it.product(ops, repeat=3)))
     return sum(res)
 
 
